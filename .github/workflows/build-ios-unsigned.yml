@@ -1,0 +1,70 @@
+name: Build Unsigned iOS IPA
+
+# 云端构建「未签名」iOS IPA，用于通过 AltStore / SideStore + 个人 Apple ID 侧载。
+# 不需要任何付费证书或描述文件机密。
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'App version, e.g. 1.0.0'
+        required: true
+        default: '1.0.0'
+      build_number:
+        description: 'Build number'
+        required: true
+        default: '1'
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    name: Build unsigned iOS IPA
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Show Flutter version
+        run: flutter --version
+
+      - name: Accept Xcode license (best effort)
+        run: sudo xcodebuild -license accept || true
+
+      - name: Flutter pub get
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Build unsigned iOS app
+        working-directory: mobile
+        run: flutter build ios --release --no-codesign --build-name="${{ github.event.inputs.version }}" --build-number="${{ github.event.inputs.build_number }}"
+
+      - name: Package unsigned IPA
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          APP_PATH="mobile/build/ios/iphoneos/Runner.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "::error::Runner.app not found at $APP_PATH"
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -r "$APP_PATH" Payload/
+          IPA_NAME="personal-ledger-${VERSION}-ios-unsigned.ipa"
+          zip -r "$IPA_NAME" Payload
+          rm -rf Payload
+          echo "Produced artifact: $IPA_NAME"
+          ls -lh "$IPA_NAME"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa-unsigned
+          path: personal-ledger-*-ios-unsigned.ipa
+          retention-days: 90
