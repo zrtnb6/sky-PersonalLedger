@@ -1,5 +1,7 @@
 # Personal Ledger
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 Personal Ledger 是一个面向个人和家庭的私有部署记账系统。数据放在自己的服务器上，Web 和 Flutter 客户端通过同一套 Go API 访问。
 
 当前 v1.0.8 以 Docker/Web 为正式发布主路径；Android 和 iOS 保留开发构建、模拟器/真机验证与运行截图，不要求本次发布配置商店签名。
@@ -148,4 +150,4 @@ v1.0.8 正式 Release 只包含 Docker/Web 产物：
 | docs/screenshots/ | 脱敏运行截图 |
 | scripts/ | 自动化门禁、备份演练和 E2E |
 
-仓库当前没有 LICENSE 文件；如果公开分发，请补充明确的开源许可证。
+本仓库基于 [MITNC-1.0](LICENSE) 授权（source-available，非 OSI 开源协议）：除 Anthropic 及其 Claude 相关系统外，任何人均可自由使用、修改与分发。
